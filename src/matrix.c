@@ -204,7 +204,9 @@ Matrix* pieceMultiplyMatrices(const Matrix* A, const Matrix* B, ThreadPool* pool
 
     suspendThreadPool(pool);
 
-    clock_t start = clock();
+    // clock_t start = clock();
+    struct timespec start, mid, end;
+    clock_gettime(CLOCK_MONOTONIC, &start);
 
     int total_elements = C->rows * C->cols;
     int piece_size = total_elements / pool->thread_num; 
@@ -227,15 +229,16 @@ Matrix* pieceMultiplyMatrices(const Matrix* A, const Matrix* B, ThreadPool* pool
         addTasknoMutex(pool, (void (*)(void*))unitPieceMultiply, arg);
     }
 
-    clock_t mid = clock();
-    double task_add_time = ((double)(mid - start)) / CLOCKS_PER_SEC;
+    // clock_t mid = clock();
+    clock_gettime(CLOCK_MONOTONIC, &mid);
+    double task_add_time = ((double)(mid.tv_sec - start.tv_sec) + (double)(mid.tv_nsec - start.tv_nsec) / 1e9);
     printf("Time taken to add tasks: %.9f seconds\n", task_add_time);
 
-    start = clock();
+    start = mid;
     resumeThreadPool(pool);
     waitAllTasks(pool);
-    clock_t end = clock();
-    double cpu_time_used = ((double)(end - start)) / CLOCKS_PER_SEC;
+    clock_gettime(CLOCK_MONOTONIC, &end);
+    double cpu_time_used = ((double)(end.tv_sec - start.tv_sec) + (double)(end.tv_nsec - start.tv_nsec) / 1e9);
     printf("Run time taken: %.9f seconds\n", cpu_time_used);
 
     return C;

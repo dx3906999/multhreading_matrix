@@ -18,8 +18,8 @@ ninja
 ### linux
 
 ```bash
-mkdir build/linux
-cd ./build/linux
+mkdir build && cd build
+mkdir linux && cd linux
 cmake ../..
 make
 ```

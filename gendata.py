@@ -8,7 +8,7 @@ if __name__ == "__main__":
     os.makedirs("data", exist_ok=True)
     os.makedirs("data/windows", exist_ok=True)
     os.makedirs("data/linux", exist_ok=True)
-    thread_counts = [1,10,100]
+    thread_counts = [1,10,100] if os.name == "nt" else [1,2,3,4,5,6,7,8,9,10,100]
     matrix_sizes = [100, 300, 500, 700, 1000]
 
     platform = "windows" if os.name == "nt" else "linux"
